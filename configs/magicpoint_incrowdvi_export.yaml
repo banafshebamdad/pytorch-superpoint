@@ -1,0 +1,56 @@
+# 
+# Banafshe Bamdad
+#  Mon Jan 19, 2026 12:43:20 CET
+# 
+# magicpoint_incrowdvi_export.yaml
+#
+# This is part of the SuperPoint training pipeline where MagicPoint 
+# (trained on synthetic shapes) is used to generate pseudo-ground truth 
+# keypoint labels on real images, which are then used to train the full 
+# SuperPoint detector.
+data:
+    dataset: 'incrowdvi'  
+    export_folder: 'train' # train, val
+    preprocessing:
+        resize: [480, 640] 
+    gaussian_label:
+        enable: false
+        sigma: 1.
+    augmentation:
+        photometric:
+            enable: false
+    homography_adaptation:
+        enable: true
+        num: 50 # random homographies (reduced from 100 to save GPU memory)
+        aggregation: 'sum'
+        filter_counts: 0
+        homographies:
+            params:
+                translation: true
+                rotation: true
+                scaling: true
+                perspective: true
+                scaling_amplitude: 0.2
+                perspective_amplitude_x: 0.2
+                perspective_amplitude_y: 0.2
+                allow_artifacts: true
+                patch_ratio: 0.85
+
+training:
+    workers_test: 2
+
+model:
+    name: 'SuperPointNet_gauss2' # 'SuperPointNet_gauss2'
+    params: {
+    }    
+    batch_size: 1
+    eval_batch_size: 1
+    detection_threshold: 0.015
+    nms: 4
+    top_k: 600 # maximum number of keypoints to keep
+    subpixel:
+        enable: true
+
+pretrained: 'logs/magicpoint_synth_t2/checkpoints/superPointNet_100000_checkpoint.pth.tar'
+
+

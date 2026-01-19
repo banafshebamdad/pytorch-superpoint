@@ -5,6 +5,30 @@ Author: You-Yi Jau, Rui Zhu
 Date: 2019/12/12
 """
 
+"""
+B.B
+Two main functions:
+    1) export_descriptor: Exports keypoints, descriptors, and matches for image pairs.
+        Process pairs of images (original and warped)
+        Runs a pretrained SuperPoint model to extract keypoints and descriptors from both images.
+        Tracks matches between two images using a PointTracker.
+    2) export_detector_homoAdapt_gpu: Uses homography adaptation to generate pseudo ground truth key
+        process single images
+        Applies multiple random homographies to each image to create warped versions.
+        Runs a pretrained SuperPoint model on each warped image to extract keypoints.
+        Combines keypoint heatmaps from all warped images back to the original image space.
+
+Usage:
+    !!!
+    !!! ACHTUNG !!!
+    !!! run on training and val sets separately - change the value of export_folder in config
+    !!!
+    nohup python export.py export_detector_homoAdapt configs/magicpoint_incrowdvi_export.yaml export_incrowdvi > export_incrowdvi.log 2>&1 &
+    tail -f export_incrowdvi.log
+    ps aux | grep export.py
+    pkill -f export.py
+
+"""
 ## basic
 import argparse
 import time
@@ -397,7 +421,7 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
     with open(args.config, "r") as f:
-        config = yaml.load(f)
+        config = yaml.load(f, Loader=yaml.FullLoader)
     print("check config!! ", config)
 
     output_dir = os.path.join(EXPER_PATH, args.exper_name)
